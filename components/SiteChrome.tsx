@@ -6,7 +6,7 @@ import Footer from './Footer'
 import LiraWidget from './LiraWidget'
 
 /**
- * The storefront chrome (header, footer, Lira widget) wraps every page
+ * The storefront chrome (header, footer, Lira widget) wraps every page-----
  * except /admin, which has its own self-contained console shell.
  */
 export default function SiteChrome({
