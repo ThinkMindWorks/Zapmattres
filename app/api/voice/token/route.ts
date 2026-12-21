@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server'
+import { NextRequest } from 'next/server'
 import { GoogleGenAI } from '@google/genai'
+import { limitOrRespond } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
 
-export async function POST() {
+export async function POST(req: NextRequest) {
+  // Each token costs real Gemini Live minutes — keep per-IP minting modest.
+  const limited = limitOrRespond(req, 'voice:token', 6, 10 * 60 * 1000)
+  if (limited) return limited
+
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
     return NextResponse.json(

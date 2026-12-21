@@ -1,18 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getOrderById, getOrderByPhone } from '@/lib/orders'
+import { getOrderForCustomer } from '@/lib/orders'
+import { limitOrRespond } from '@/lib/rate-limit'
 
+// Customer order lookup. Requires BOTH the order ID and the phone number on the
+// order, so knowing one of them is not enough to read someone's name/address.
 export async function GET(req: NextRequest) {
-  const orderId = req.nextUrl.searchParams.get('order_id')
-  const phone = req.nextUrl.searchParams.get('phone')
+  const limited = limitOrRespond(req, 'orders:lookup', 20, 10 * 60 * 1000)
+  if (limited) return limited
 
-  if (orderId) {
-    const order = await getOrderById(orderId)
-    if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 })
-    return NextResponse.json({ order })
+  const orderId = req.nextUrl.searchParams.get('order_id')?.trim()
+  const phone = req.nextUrl.searchParams.get('phone')?.trim()
+
+  if (!orderId || !phone) {
+    return NextResponse.json({ error: 'Provide both order_id and the phone number used on the order.' }, { status: 400 })
   }
-  if (phone) {
-    const orders = await getOrderByPhone(phone)
-    return NextResponse.json({ orders })
+
+  const order = await getOrderForCustomer(orderId, phone)
+  if (!order) {
+    return NextResponse.json({ error: 'No order found for that order ID and phone number.' }, { status: 404 })
   }
-  return NextResponse.json({ error: 'Provide order_id or phone' }, { status: 400 })
+  return NextResponse.json({ order })
 }

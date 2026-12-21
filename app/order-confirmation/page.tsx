@@ -20,9 +20,16 @@ function OrderConfirmationContent() {
 
   useEffect(() => {
     if (!orderId) return
-    fetch(`/api/orders/lookup?order_id=${orderId}`)
+    let phone = ''
+    try {
+      const saved = JSON.parse(sessionStorage.getItem('zm_last_order') || 'null')
+      if (saved?.order_id === orderId) phone = saved.phone || ''
+    } catch {}
+    if (!phone) return // details are only shown to the browser that placed the order
+    fetch(`/api/orders/lookup?order_id=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`)
       .then((r) => r.json())
       .then((data) => setOrder(data.order || null))
+      .catch(() => {})
   }, [orderId])
 
   if (!orderId) {

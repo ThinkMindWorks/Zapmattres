@@ -2,7 +2,6 @@
 
 import { useRef, useState } from 'react'
 import Papa from 'papaparse'
-import * as XLSX from 'xlsx'
 import type { Product } from '@/lib/types'
 import type { UploadResult } from '@/lib/types'
 import ProductFormModal from './ProductFormModal'
@@ -71,20 +70,18 @@ export default function CatalogTab({
         error: () => setUploadError('Could not parse this CSV file.'),
       })
     } else {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        try {
-          const data = new Uint8Array(e.target?.result as ArrayBuffer)
-          const workbook = XLSX.read(data, { type: 'array' })
-          const sheet = workbook.Sheets[workbook.SheetNames[0]]
-          const rows = XLSX.utils.sheet_to_json(sheet, { defval: '' }) as Record<string, string>[]
-          const normalized = rows.map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, String(v)])))
+      import('read-excel-file/browser')
+        .then(({ readSheet }) => readSheet(file))
+        .then((data: unknown[][]) => {
+          const [header, ...body] = data
+          if (!header) throw new Error('empty')
+          const keys = header.map((h) => String(h ?? '').trim())
+          const normalized = body
+            .filter((r) => r.some((c) => c !== null && c !== undefined && c !== ''))
+            .map((r) => Object.fromEntries(keys.map((k, i) => [k, r[i] == null ? '' : String(r[i])])))
           processRows(normalized)
-        } catch {
-          setUploadError('Could not parse this Excel file.')
-        }
-      }
-      reader.readAsArrayBuffer(file)
+        })
+        .catch(() => setUploadError('Could not parse this Excel file.'))
     }
   }
 
@@ -117,7 +114,7 @@ export default function CatalogTab({
           <input
             ref={fileInputRef}
             type="file"
-            accept=".csv,.xlsx,.xls"
+            accept=".csv,.xlsx"
             className="hidden"
             onChange={(e) => e.target.files?.[0] && handleFile(e.target.files[0])}
           />

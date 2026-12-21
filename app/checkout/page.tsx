@@ -67,12 +67,9 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           items: cart.map((c) => ({
             product_id: c.product_id,
-            product_name: c.product_name,
             size_label: c.size_label,
-            selling_price: c.selling_price,
             quantity: c.quantity,
           })),
-          total_amount: total,
           customer_name: form.name,
           customer_phone: form.phone,
           delivery_address: form.address,
@@ -83,6 +80,10 @@ export default function CheckoutPage() {
       })
       const data = await res.json()
       if (data.order) {
+        // The confirmation page needs the phone number to look the order up.
+        try {
+          sessionStorage.setItem('zm_last_order', JSON.stringify({ order_id: data.order.order_id, phone: data.order.customer_phone }))
+        } catch {}
         clearCart()
         router.push(`/order-confirmation?order_id=${data.order.order_id}`)
       } else {

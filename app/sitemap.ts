@@ -1,6 +1,8 @@
 import { MetadataRoute } from 'next'
 import { getAllProducts } from '@/lib/catalog-store'
 
+export const dynamic = 'force-dynamic'
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const SITE_URL = 'https://zapmattress.com'
   const products = await getAllProducts({ activeOnly: true })

@@ -68,7 +68,7 @@ lib/                    catalog-store.ts (Postgres data layer + CSV upsert + adm
                         query helper), delivery.ts (pincode ETD engine), cart.ts,
                         admin-auth.ts (login/session), types.ts
 
-middleware.ts           Gatekeeper — redirects/blocks /admin and /api/admin/* without
+proxy.ts                Gatekeeper (formerly middleware.ts) — redirects/blocks /admin and /api/admin/* without
                         a valid admin session cookie
 
 scripts/
@@ -108,7 +108,7 @@ Go to `/admin` and sign in (default: **admin** / **zapmattress2026** — change 
 "Admin login" below). Three modules:
 
 1. **Catalog Manager** — add/edit products one at a time (full schema: identifiers, pricing,
-   specs, delivery, payment options, media, SEO), or **Bulk upload CSV/Excel** from the same
+   specs, delivery, payment options, media, SEO), or **Bulk upload CSV/.xlsx** from the same
    screen for large batches. Flip a product's Live/Draft/Pause status inline from the table.
 2. **Inventory** — a flat list of every product's stock count, editable inline.
 3. **Orders** — every order with customer + item details (click a row to expand), and a
@@ -153,3 +153,16 @@ See the table at the bottom of `DEPLOYMENT.md` — short version: the full site,
 CMS, delivery engine, PostgreSQL data layer, and SEO are complete and tested. Lira is a
 working UI shell; the voice brain (STT/LLM/TTS) is scoped in `LIRA_INTEGRATION.md` as the
 next sprint.
+
+---
+
+## Security notes (order flow)
+
+- `POST /api/orders` accepts only product IDs, sizes, quantities and customer details.
+  Prices, totals, stock and payment-mode eligibility come from Postgres; stock is
+  decremented in the same transaction as the order insert (row-locked, no overselling).
+- `GET /api/orders/lookup` requires **both** `order_id` and the phone on the order.
+- Rate limits (in-memory, per IP, see `lib/rate-limit.ts`): order create, order lookup,
+  admin login, voice token. This assumes one Node process (current PM2 setup); use Redis
+  if you ever run multiple instances. Nginx must pass `X-Real-IP` (see `DEPLOYMENT.md`).
+- Next.js 16 / React 19. `next build` still needs `DATABASE_URL` (layout reads categories).

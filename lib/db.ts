@@ -40,3 +40,27 @@ export async function query<T = unknown>(text: string, params?: unknown[]): Prom
   const res = await pool.query(text, params)
   return res.rows as T[]
 }
+
+/**
+ * Run `fn` inside a single Postgres transaction on one dedicated connection.
+ * Commits if `fn` resolves, rolls back (and rethrows) if it throws.
+ */
+export async function withTransaction<T>(
+  fn: (q: <R = unknown>(text: string, params?: unknown[]) => Promise<R[]>) => Promise<T>
+): Promise<T> {
+  const client = await getPool().connect()
+  try {
+    await client.query('BEGIN')
+    const result = await fn(async <R = unknown>(text: string, params?: unknown[]) => {
+      const res = await client.query(text, params)
+      return res.rows as R[]
+    })
+    await client.query('COMMIT')
+    return result
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {})
+    throw err
+  } finally {
+    client.release()
+  }
+}
