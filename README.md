@@ -177,3 +177,27 @@ next sprint.
   Without a key the field falls back to a plain required text box.
 - Existing databases need the two new `orders` columns: run `npm run db:schema` once
   (idempotent `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`).
+
+## Email notifications (Gmail SMTP)
+
+Sent from `shop@zapmattress.com` via `lib/email/` (nodemailer):
+
+- **New order** → confirmation to the customer + "action needed" alert to the internal team
+  (`store85@emperorandco.com`, `info@emperorandco.com`, overridable with `ORDER_NOTIFY_TO`).
+- **Status change in /admin** → an email to the customer for every status (Order Accepted,
+  Packing, Shipping, In-transit, Payment Pending, Payment Completed, Order Delivered).
+  Nothing is sent if the status didn't actually change, or for orders with no email on file.
+- Email failures are logged (`pm2 logs`, prefix `[email]`) and never block orders.
+
+Add to `.env.production.local` (server-side only), then `pm2 restart zapmattress --update-env`:
+
+```bash
+SMTP_USER=shop@zapmattress.com
+SMTP_PASS=<Google App Password, 16 chars, no spaces>   # Google Account → Security → 2-Step Verification → App passwords
+SUPPORT_PHONE=+91 XXXXX XXXXX                           # shown in email footers
+# optional: SMTP_HOST=smtp.gmail.com SMTP_PORT=465 MAIL_FROM="Zapmattress <shop@zapmattress.com>" SITE_URL=https://zapmattress.com
+```
+
+`shop@zapmattress.com` must be a real Google Workspace mailbox (or Gmail account) with
+2-Step Verification on. Without `SMTP_USER`/`SMTP_PASS` emails are skipped with a log warning.
+Templates live in `lib/email/templates.ts`.
