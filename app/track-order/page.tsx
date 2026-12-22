@@ -5,8 +5,8 @@ import type { Order } from '@/lib/order-types'
 import { ORDER_STATUSES } from '@/lib/order-types'
 
 export default function TrackOrderPage() {
-  const [query, setQuery] = useState('')
-  const [mode, setMode] = useState<'order_id' | 'phone'>('order_id')
+  const [orderId, setOrderId] = useState('')
+  const [phone, setPhone] = useState('')
   const [orders, setOrders] = useState<Order[]>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -14,16 +14,18 @@ export default function TrackOrderPage() {
   const handleSearch = async () => {
     setError('')
     setOrders([])
-    if (!query) return
+    if (!orderId.trim() || !phone.trim()) {
+      setError('Enter both your order ID and the phone number used on the order.')
+      return
+    }
     setLoading(true)
     try {
-      const param = mode === 'order_id' ? `order_id=${query}` : `phone=${query}`
-      const res = await fetch(`/api/orders/lookup?${param}`)
+      const res = await fetch(
+        `/api/orders/lookup?order_id=${encodeURIComponent(orderId.trim())}&phone=${encodeURIComponent(phone.trim())}`
+      )
       const data = await res.json()
       if (data.order) setOrders([data.order])
-      else if (data.orders) setOrders(data.orders)
-      else setError(data.error || 'No orders found.')
-      if ((data.orders && data.orders.length === 0)) setError('No orders found for this phone number.')
+      else setError(data.error || 'No order found.')
     } catch {
       setError('Something went wrong. Please try again.')
     } finally {
@@ -34,28 +36,22 @@ export default function TrackOrderPage() {
   return (
     <div className="container-page max-w-xl py-10">
       <h1 className="text-2xl font-bold text-ink">Track Your Order</h1>
+      <p className="mt-2 text-sm text-ink-muted">Enter your order ID and the phone number you ordered with.</p>
 
-      <div className="mt-5 flex gap-2 text-sm">
-        <button
-          onClick={() => setMode('order_id')}
-          className={`rounded-full px-4 py-1.5 font-medium ${mode === 'order_id' ? 'bg-primary text-white' : 'bg-surface-alt text-ink-muted'}`}
-        >
-          By Order ID
-        </button>
-        <button
-          onClick={() => setMode('phone')}
-          className={`rounded-full px-4 py-1.5 font-medium ${mode === 'phone' ? 'bg-primary text-white' : 'bg-surface-alt text-ink-muted'}`}
-        >
-          By Phone Number
-        </button>
-      </div>
-
-      <div className="mt-4 flex gap-2">
+      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
         <input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          value={orderId}
+          onChange={(e) => setOrderId(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-          placeholder={mode === 'order_id' ? 'e.g. ZM1A2B3C4D' : 'Registered phone number'}
+          placeholder="Order ID, e.g. ZM1A2B3C4D"
+          className="flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+        />
+        <input
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+          inputMode="tel"
+          placeholder="Phone number"
           className="flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
         />
         <button
@@ -63,7 +59,7 @@ export default function TrackOrderPage() {
           disabled={loading}
           className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
         >
-          {loading ? '...' : 'Search'}
+          {loading ? '...' : 'Track'}
         </button>
       </div>
 

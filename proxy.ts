@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { ADMIN_COOKIE_NAME, isValidAdminSessionToken } from '@/lib/admin-auth'
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
   const token = req.cookies.get(ADMIN_COOKIE_NAME)?.value
   const authed = await isValidAdminSessionToken(token)

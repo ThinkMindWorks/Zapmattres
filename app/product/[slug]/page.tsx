@@ -7,13 +7,9 @@ import PDPClient from '@/components/PDPClient'
 // cache/pre-render product pages, so edits show up without a redeploy.
 export const dynamic = 'force-dynamic'
 
-export async function generateStaticParams() {
-  const products = await getAllProducts({ activeOnly: true })
-  return products.map((p) => ({ slug: p.slug }))
-}
-
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
-  const product = await getProductBySlug(params.slug)
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const product = await getProductBySlug(slug)
   if (!product) return {}
   return {
     title: product.meta_title || product.product_name,
@@ -26,8 +22,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   }
 }
 
-export default async function ProductPage({ params }: { params: { slug: string } }) {
-  const product = await getProductBySlug(params.slug)
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params
+  const product = await getProductBySlug(slug)
   if (!product) notFound()
 
   const jsonLd = {

@@ -199,38 +199,29 @@ export async function executeLiraTool(
       case 'checkOrderStatus': {
         const orderId = String(args.orderId || args.order_id || '').trim()
         const phone = String(args.phone || '').trim()
-        if (!orderId && !phone) {
+        if (!orderId || !phone) {
           return {
             success: false,
-            message: 'Please provide an order ID or phone number to look up the order.',
+            message: 'To look up an order I need both the order ID and the phone number it was placed with.',
           }
         }
-        const param = orderId
-          ? `order_id=${encodeURIComponent(orderId)}`
-          : `phone=${encodeURIComponent(phone)}`
-        const res = await fetch(`/api/orders/lookup?${param}`)
+        const res = await fetch(
+          `/api/orders/lookup?order_id=${encodeURIComponent(orderId)}&phone=${encodeURIComponent(phone)}`
+        )
         if (!res.ok) {
           return {
             success: false,
-            message: 'No matching order was found for that order ID or phone number.',
+            message: 'No matching order was found for that order ID and phone number.',
           }
         }
         const json = await res.json()
-        const orders: Order[] = json.order
-          ? [json.order]
-          : Array.isArray(json.orders)
-          ? json.orders
-          : []
-        if (orders.length === 0) {
-          return {
-            success: false,
-            message: 'No orders found for that phone number.',
-          }
+        if (!json.order) {
+          return { success: false, message: 'No matching order was found for that order ID and phone number.' }
         }
         return {
           success: true,
-          message: orders.map(formatOrderForLira).join('\n\n'),
-          data: orders[0],
+          message: formatOrderForLira(json.order),
+          data: json.order,
         }
       }
 

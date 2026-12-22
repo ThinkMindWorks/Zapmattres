@@ -10,11 +10,10 @@ export const metadata: Metadata = {
 // Catalog is edited live from /admin — never cache/pre-render this page.
 export const dynamic = 'force-dynamic'
 
-export default async function CataloguePage({
-  searchParams,
-}: {
-  searchParams: { category?: string; brand?: string; firmness?: string }
+export default async function CataloguePage(props: {
+  searchParams: Promise<{ category?: string; brand?: string; firmness?: string }>
 }) {
+  const searchParams = await props.searchParams
   const [allProducts, categories, brands] = await Promise.all([
     getAllProducts({ activeOnly: true }),
     getCategories(),

@@ -1,28 +1,30 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createOrder } from '@/lib/orders'
+import { createOrder, CreateOrderSchema, OrderError } from '@/lib/orders'
 import { checkDeliveryByPincode } from '@/lib/delivery'
+import { limitOrRespond } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
-  const body = await req.json()
-  const { items, total_amount, customer_name, customer_phone, delivery_address, pincode, delivery_mode, payment_mode } = body
+  const limited = limitOrRespond(req, 'orders:create', 10, 10 * 60 * 1000)
+  if (limited) return limited
 
-  if (!items?.length || !customer_name || !customer_phone || !delivery_address || !pincode) {
-    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 })
+  const body = await req.json().catch(() => null)
+  const parsed = CreateOrderSchema.safeParse(body)
+  if (!parsed.success) {
+    const first = parsed.error.issues[0]
+    const field = first?.path.join('.') || 'request'
+    return NextResponse.json({ error: `Invalid ${field}: ${first?.message ?? 'bad value'}` }, { status: 400 })
   }
 
-  const delivery = checkDeliveryByPincode(pincode)
+  const delivery = checkDeliveryByPincode(parsed.data.pincode)
 
-  const order = await createOrder({
-    items,
-    total_amount,
-    customer_name,
-    customer_phone,
-    delivery_address,
-    pincode,
-    delivery_mode: delivery_mode || 'instant_home',
-    payment_mode: payment_mode || 'Cash on Delivery',
-    eta_hours: delivery.etaHours || 72,
-  })
-
-  return NextResponse.json({ order })
+  try {
+    const order = await createOrder(parsed.data, delivery.etaHours || 72)
+    return NextResponse.json({ order })
+  } catch (err) {
+    if (err instanceof OrderError) {
+      return NextResponse.json({ error: err.message }, { status: err.status })
+    }
+    console.error('[api/orders] createOrder failed:', err)
+    return NextResponse.json({ error: 'Could not place your order. Please try again.' }, { status: 500 })
+  }
 }
