@@ -57,7 +57,7 @@ function formatOrderForLira(order: Order): string {
 
   return [
     `Order #${order.order_id} — Status: ${order.status}`,
-    `Customer: ${order.customer_name} (${order.customer_phone})`,
+    `Customer: ${order.customer_name} (${order.customer_phone}${order.customer_email ? ', ' + order.customer_email : ''})`,
     `Items: ${itemsText || 'N/A'}`,
     `Total: ₹${Number(order.total_amount).toLocaleString('en-IN')} | Payment: ${order.payment_mode}`,
     `Delivery: ${order.delivery_mode} to ${order.delivery_address} (Pincode ${order.pincode}) | ETA: ${order.eta_hours}h`,

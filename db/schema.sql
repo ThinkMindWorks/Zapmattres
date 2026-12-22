@@ -64,8 +64,10 @@ CREATE TABLE IF NOT EXISTS orders (
   total_amount        NUMERIC NOT NULL,
   customer_name       TEXT NOT NULL,
   customer_phone      TEXT NOT NULL,
+  customer_email      TEXT,           -- required for new orders; NULL on orders placed before it existed
   delivery_address    TEXT NOT NULL,
   pincode             TEXT NOT NULL,
+  delivery_location   JSONB,          -- {label, address, lat, lng, place_id, source}; NULL on older orders
   delivery_mode       TEXT NOT NULL DEFAULT 'instant_home'
                        CHECK (delivery_mode IN ('instant_home', 'store_pickup')),
   payment_mode        TEXT NOT NULL DEFAULT 'Cash on Delivery'
@@ -81,3 +83,7 @@ CREATE TABLE IF NOT EXISTS orders (
 
 CREATE INDEX IF NOT EXISTS idx_orders_phone ON orders (customer_phone);
 CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);
+
+-- Upgrade path for databases created before these columns existed (safe to re-run).
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_location JSONB;
