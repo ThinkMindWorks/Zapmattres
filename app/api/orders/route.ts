@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createOrder, CreateOrderSchema, OrderError } from '@/lib/orders'
 import { checkDeliveryByPincode } from '@/lib/delivery'
+import { notifyOrderPlaced } from '@/lib/email/notify'
 import { limitOrRespond } from '@/lib/rate-limit'
 
 export async function POST(req: NextRequest) {
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const order = await createOrder(parsed.data, delivery.etaHours || 72)
+    notifyOrderPlaced(order) // async, never blocks or fails the order
     return NextResponse.json({ order })
   } catch (err) {
     if (err instanceof OrderError) {
