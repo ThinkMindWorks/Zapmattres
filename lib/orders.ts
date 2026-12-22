@@ -19,8 +19,10 @@ interface OrderRow {
   total_amount: string
   customer_name: string
   customer_phone: string
+  customer_email: string | null
   delivery_address: string
   pincode: string
+  delivery_location: Order['delivery_location'] | null
   delivery_mode: Order['delivery_mode']
   payment_mode: Order['payment_mode']
   status: OrderStatus
@@ -35,8 +37,10 @@ function rowToOrder(row: OrderRow): Order {
     total_amount: Number(row.total_amount),
     customer_name: row.customer_name,
     customer_phone: row.customer_phone,
+    customer_email: row.customer_email,
     delivery_address: row.delivery_address,
     pincode: row.pincode,
+    delivery_location: row.delivery_location,
     delivery_mode: row.delivery_mode,
     payment_mode: row.payment_mode,
     status: row.status,
@@ -72,7 +76,22 @@ export const CreateOrderSchema = z.object({
     .trim()
     .transform((v) => v.replace(/[\s\-()]/g, '').replace(/^(\+?91|0)(?=\d{10}$)/, ''))
     .pipe(z.string().regex(/^[6-9]\d{9}$/, 'Enter a valid 10-digit Indian mobile number')),
+  customer_email: z.string().trim().toLowerCase().max(254).pipe(z.email('Enter a valid email address')),
   delivery_address: z.string().trim().min(10).max(500),
+  delivery_location: z
+    .object({
+      label: z.string().trim().min(3, 'Search and select your location').max(300),
+      address: z.string().trim().max(500).optional(),
+      lat: z.number().min(-90).max(90).optional(),
+      lng: z.number().min(-180).max(180).optional(),
+      place_id: z.string().trim().max(300).optional(),
+      source: z.enum(['google', 'manual']),
+    })
+    .refine(
+      // When Google Maps is configured the customer must pick a real place (coordinates).
+      (l) => !process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || (l.lat !== undefined && l.lng !== undefined),
+      { message: 'Select your location from the search suggestions' }
+    ),
   pincode: z.string().trim().regex(/^\d{6}$/, 'Enter a valid 6-digit pincode'),
   delivery_mode: z.enum(['instant_home', 'store_pickup']).default('instant_home'),
   payment_mode: z.enum(['Cash on Delivery', 'Pre-Payment', 'Call to Order']).default('Cash on Delivery'),
@@ -178,8 +197,10 @@ export async function createOrder(
       total_amount: total,
       customer_name: input.customer_name,
       customer_phone: input.customer_phone,
+      customer_email: input.customer_email,
       delivery_address: input.delivery_address,
       pincode: input.pincode,
+      delivery_location: input.delivery_location,
       delivery_mode: input.delivery_mode,
       payment_mode: input.payment_mode,
       status,
@@ -188,17 +209,19 @@ export async function createOrder(
     }
     await q(
       `INSERT INTO orders (
-        order_id, items, total_amount, customer_name, customer_phone, delivery_address,
-        pincode, delivery_mode, payment_mode, status, eta_hours, created_at
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
+        order_id, items, total_amount, customer_name, customer_phone, customer_email, delivery_address,
+        pincode, delivery_location, delivery_mode, payment_mode, status, eta_hours, created_at
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
       [
         order.order_id,
         JSON.stringify(order.items),
         order.total_amount,
         order.customer_name,
         order.customer_phone,
+        order.customer_email,
         order.delivery_address,
         order.pincode,
+        JSON.stringify(order.delivery_location),
         order.delivery_mode,
         order.payment_mode,
         order.status,

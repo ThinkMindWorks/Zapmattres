@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import type { Order } from '@/lib/orders'
+import { mapsLink } from '@/components/LocationPicker'
 
 export default function OrderConfirmationPage() {
   return (
@@ -49,6 +50,15 @@ function OrderConfirmationContent() {
         {order && <> · {order.payment_mode}</>}
       </p>
 
+      <div role="note" className="mt-6 rounded-xl border border-warn bg-[#FEF7E0] p-4 text-left text-sm text-ink">
+        <p className="font-bold">Thank you for your order!</p>
+        <p className="mt-1">
+          You will receive an <span className="font-semibold">order confirmation call</span> from our Order Team. A{' '}
+          <span className="font-semibold">₹500 payment link</span> will then be sent to you to confirm same-day or 24-hour shipping. This
+          is a <span className="font-semibold">refundable amount</span> if you cancel.
+        </p>
+      </div>
+
       {order && (
         <div className="mt-8 rounded-xl border border-border p-5 text-left">
           <div className="flex justify-between text-sm">
@@ -80,6 +90,13 @@ function OrderConfirmationContent() {
           <div className="mt-4 border-t border-border pt-4">
             <p className="text-xs font-semibold text-ink-muted">Delivering to</p>
             <p className="mt-1 text-sm text-ink">{order.delivery_address}, {order.pincode}</p>
+            {order.delivery_location && (
+              <p className="mt-1 text-xs text-ink-muted">
+                📍 {order.delivery_location.label}{' '}
+                <a href={mapsLink(order.delivery_location)} target="_blank" rel="noopener noreferrer" className="font-semibold text-primary hover:underline">View on map</a>
+              </p>
+            )}
+            {order.customer_email && <p className="mt-1 text-xs text-ink-muted">✉️ {order.customer_email}</p>}
           </div>
         </div>
       )}

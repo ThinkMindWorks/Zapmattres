@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getCart, cartTotal, clearCart, type CartItem } from '@/lib/cart'
 import { checkDeliveryByPincode } from '@/lib/delivery'
+import LocationPicker from '@/components/LocationPicker'
+import type { DeliveryLocation } from '@/lib/order-types'
 import type { PaymentOption } from '@/lib/types'
 import { PAYMENT_OPTION_LABELS } from '@/lib/types'
 
@@ -15,7 +17,9 @@ const PAYMENT_MODE_BY_OPTION: Record<PaymentOption, 'Cash on Delivery' | 'Pre-Pa
 
 export default function CheckoutPage() {
   const [cart, setCart] = useState<CartItem[]>([])
-  const [form, setForm] = useState({ name: '', phone: '', address: '', pincode: '' })
+  const [form, setForm] = useState({ name: '', phone: '', email: '', address: '', pincode: '' })
+  const [location, setLocation] = useState<DeliveryLocation | null>(null)
+  const [touched, setTouched] = useState(false)
   const [deliveryMode, setDeliveryMode] = useState<'instant_home' | 'store_pickup'>('instant_home')
   const [paymentOption, setPaymentOption] = useState<PaymentOption | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -25,6 +29,10 @@ export default function CheckoutPage() {
   useEffect(() => {
     setCart(getCart())
   }, [])
+
+  // Red border only after the first submit attempt.
+  const field = (empty: boolean) =>
+    `rounded-lg border px-4 py-2.5 text-sm focus:border-primary focus:outline-none ${touched && empty ? 'border-danger' : 'border-border'}`
 
   const total = cartTotal(cart)
   const delivery = form.pincode.length === 6 ? checkDeliveryByPincode(form.pincode) : null
@@ -51,8 +59,13 @@ export default function CheckoutPage() {
 
   const handleSubmit = async () => {
     setError('')
-    if (!form.name || !form.phone || !form.address || form.pincode.length !== 6) {
-      setError('Please fill in all fields with a valid 6-digit pincode.')
+    setTouched(true)
+    if (!form.name.trim() || form.phone.length !== 10 || !form.email.trim() || !form.address.trim() || form.pincode.length !== 6 || !location) {
+      setError('All fields are mandatory. Please fill in every field, including your location, a 10-digit phone number and a 6-digit pincode.')
+      return
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
+      setError('Please enter a valid email address.')
       return
     }
     if (cart.length === 0) {
@@ -72,6 +85,8 @@ export default function CheckoutPage() {
           })),
           customer_name: form.name,
           customer_phone: form.phone,
+          customer_email: form.email.trim(),
+          delivery_location: location,
           delivery_address: form.address,
           pincode: form.pincode,
           delivery_mode: deliveryMode,
@@ -106,36 +121,73 @@ export default function CheckoutPage() {
   return (
     <div className="container-page py-8">
       <h1 className="text-2xl font-bold text-ink">Checkout</h1>
+      <div role="note" className="mt-4 flex gap-3 rounded-xl border border-warn bg-[#FEF7E0] p-4 text-sm text-ink">
+        <span aria-hidden className="text-lg leading-none">📞</span>
+        <p>
+          <span className="font-bold">Please note:</span> you will receive a <span className="font-semibold">call or WhatsApp message</span> on
+          the phone number you provide to confirm your order. Please enter accurate details and be ready to confirm.{' '}
+          <span className="font-semibold">Your order will be shipped only after confirmation.</span>
+        </p>
+      </div>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
         <div className="space-y-5">
           <div className="rounded-xl border border-border p-5">
             <h2 className="text-sm font-semibold text-ink">Delivery Details</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <input
-                placeholder="Full Name"
+                placeholder="Full Name *"
+                required
+                aria-required="true"
+                autoComplete="name"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none sm:col-span-2"
+                className={`${field(!form.name.trim())} sm:col-span-2`}
               />
               <input
-                placeholder="Phone Number"
+                placeholder="Phone Number (WhatsApp) *"
+                required
+                aria-required="true"
+                type="tel"
+                inputMode="numeric"
+                autoComplete="tel-national"
                 value={form.phone}
                 onChange={(e) => setForm({ ...form, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                className={field(form.phone.length !== 10)}
               />
               <input
-                placeholder="Pincode"
+                placeholder="Email Address *"
+                required
+                aria-required="true"
+                type="email"
+                autoComplete="email"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className={field(!form.email.trim())}
+              />
+              <input
+                placeholder="Pincode *"
+                required
+                aria-required="true"
+                inputMode="numeric"
+                autoComplete="postal-code"
                 value={form.pincode}
                 onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+                className={`${field(form.pincode.length !== 6)} sm:col-span-2`}
               />
               <textarea
-                placeholder="Full Delivery Address"
+                placeholder="Full Delivery Address *"
+                required
+                aria-required="true"
+                autoComplete="street-address"
                 value={form.address}
                 onChange={(e) => setForm({ ...form, address: e.target.value })}
                 rows={3}
-                className="rounded-lg border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none sm:col-span-2"
+                className={`${field(!form.address.trim())} sm:col-span-2`}
               />
+              <div className="sm:col-span-2">
+                <p className="mb-1.5 text-xs font-semibold text-ink-muted">Location on Google Maps *</p>
+                <LocationPicker value={location} onChange={setLocation} invalid={touched && !location} />
+              </div>
             </div>
             {delivery && (
               <div className={`mt-3 rounded-lg p-3 text-sm ${delivery.covered ? 'bg-accent-light text-accent' : 'bg-surface-alt text-ink-muted'}`}>

@@ -1,5 +1,6 @@
 'use client'
 
+import { mapsLink } from '@/components/LocationPicker'
 import { Fragment, useState } from 'react'
 import type { Order, OrderStatus } from '@/lib/order-types'
 import { ORDER_STATUSES } from '@/lib/order-types'
@@ -93,6 +94,7 @@ export default function OrdersTab({
                                 {o.customer_name}
                                 <br />
                                 {o.customer_phone}
+                                {o.customer_email && (<><br />{o.customer_email}</>)}
                               </p>
                             </div>
                             <div>
@@ -100,6 +102,19 @@ export default function OrdersTab({
                               <p className="text-sm text-ink">
                                 {o.delivery_address}, {o.pincode}
                               </p>
+                              {o.delivery_location && (
+                                <p className="mt-1 text-xs text-ink-muted">
+                                  📍 {o.delivery_location.label}{' '}
+                                  <a
+                                    href={mapsLink(o.delivery_location)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="font-semibold text-primary hover:underline"
+                                  >
+                                    Open in Google Maps
+                                  </a>
+                                </p>
+                              )}
                             </div>
                             <div>
                               <h4 className="mb-1.5 text-[11px] font-bold uppercase text-ink-soft">Items</h4>

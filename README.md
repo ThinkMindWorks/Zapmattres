@@ -166,3 +166,14 @@ next sprint.
   admin login, voice token. This assumes one Node process (current PM2 setup); use Redis
   if you ever run multiple instances. Nginx must pass `X-Real-IP` (see `DEPLOYMENT.md`).
 - Next.js 16 / React 19. `next build` still needs `DATABASE_URL` (layout reads categories).
+
+## Checkout: email + Google Maps location
+
+- Checkout requires name, phone, email, pincode, address and a map location. The server
+  enforces this too (`CreateOrderSchema` in `lib/orders.ts`).
+- Location search uses Google Places. Set `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` **before
+  `npm run build`** (it is baked in at build time). Enable *Maps JavaScript API* and
+  *Places API (New)* in Google Cloud and restrict the key to your domain (HTTP referrers).
+  Without a key the field falls back to a plain required text box.
+- Existing databases need the two new `orders` columns: run `npm run db:schema` once
+  (idempotent `ALTER TABLE ... ADD COLUMN IF NOT EXISTS`).
