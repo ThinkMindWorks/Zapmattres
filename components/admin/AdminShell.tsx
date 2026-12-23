@@ -2,7 +2,7 @@
 
 import { useRouter } from 'next/navigation'
 
-export type AdminTab = 'catalog' | 'inventory' | 'orders'
+export type AdminTab = 'catalog' | 'inventory' | 'orders' | 'pincodes'
 
 const NAV: { key: AdminTab; label: string; icon: React.ReactNode }[] = [
   {
@@ -36,6 +36,16 @@ const NAV: { key: AdminTab; label: string; icon: React.ReactNode }[] = [
         <path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z" />
         <path d="M3 6h18" />
         <path d="M16 10a4 4 0 01-8 0" />
+      </svg>
+    ),
+  },
+  {
+    key: 'pincodes',
+    label: 'Pincodes',
+    icon: (
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M12 22s7-6.2 7-12a7 7 0 10-14 0c0 5.8 7 12 7 12z" />
+        <circle cx="12" cy="10" r="2.5" />
       </svg>
     ),
   },

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createOrder, CreateOrderSchema, OrderError } from '@/lib/orders'
-import { checkDeliveryByPincode } from '@/lib/delivery'
+import { checkDeliveryByPincode } from '@/lib/pincodes'
 import { notifyOrderPlaced } from '@/lib/email/notify'
 import { limitOrRespond } from '@/lib/rate-limit'
 
@@ -16,10 +16,12 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: `Invalid ${field}: ${first?.message ?? 'bad value'}` }, { status: 400 })
   }
 
-  const delivery = checkDeliveryByPincode(parsed.data.pincode)
-
   try {
-    const order = await createOrder(parsed.data, delivery.etaHours || 72)
+    const delivery = await checkDeliveryByPincode(parsed.data.pincode)
+    if (!delivery.covered) {
+      return NextResponse.json({ error: delivery.message }, { status: 400 })
+    }
+    const order = await createOrder(parsed.data, delivery.etaHours || 24)
     notifyOrderPlaced(order) // async, never blocks or fails the order
     return NextResponse.json({ order })
   } catch (err) {

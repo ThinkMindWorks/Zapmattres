@@ -6,9 +6,17 @@ import type { Product } from '@/lib/types'
 import { PAYMENT_OPTION_LABELS } from '@/lib/types'
 import { addToCart } from '@/lib/cart'
 import DeliveryCheckWidget from './DeliveryCheckWidget'
+import type { DeliveryPromise } from '@/lib/delivery'
 import TalkToLiraButton from './TalkToLiraButton'
 
-export default function PDPClient({ product }: { product: Product }) {
+export default function PDPClient({ product, promise }: { product: Product; promise: DeliveryPromise }) {
+  // Same-day products follow the 4 PM cutoff; slower ones keep their configured hours.
+  const deliveryText =
+    product.standard_eta_hours > 24
+      ? `delivers in ${product.standard_eta_hours}h`
+      : promise.sameDay
+        ? 'delivers today'
+        : `delivers next business day (${promise.dateLabel})`
   const [variantIdx, setVariantIdx] = useState(0)
   const [wishlisted, setWishlisted] = useState(false)
   const [added, setAdded] = useState(false)
@@ -134,7 +142,7 @@ export default function PDPClient({ product }: { product: Product }) {
           <div className="mt-4">
             {available ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-accent">
-                ● In stock — delivers in {product.standard_eta_hours}h
+                ● In stock — {deliveryText}
               </span>
             ) : (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-alt px-3 py-1 text-xs font-semibold text-ink-soft">

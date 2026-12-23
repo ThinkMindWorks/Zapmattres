@@ -1,5 +1,7 @@
 'use client';
 
+import { orderEtaLabel } from '@/lib/delivery';
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { Mic, MicOff, X, Volume2, VolumeX, AlertCircle, Sparkles, CheckCircle2, PackageCheck } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -789,7 +791,7 @@ export default function VoiceAssistantPanel({ isOpen, onClose }: VoiceAssistantP
                     <p className="font-semibold">{activeDeliveryStatus.message}</p>
                     {activeDeliveryStatus.city && (
                       <p className="text-[11px] text-ink-muted mt-0.5">
-                        Zone: {activeDeliveryStatus.city} • Same-day eligible
+                        City: {activeDeliveryStatus.city}
                       </p>
                     )}
                   </div>
@@ -809,7 +811,7 @@ export default function VoiceAssistantPanel({ isOpen, onClose }: VoiceAssistantP
                     </span>
                   </div>
                   <p className="text-[11px] text-ink-muted">
-                    {activeOrderInfo.customer_name} • ETA: {activeOrderInfo.eta_hours || 24}h ({activeOrderInfo.pincode || 'Gurugram'})
+                    {activeOrderInfo.customer_name} • ETA: {activeOrderInfo.created_at ? orderEtaLabel(activeOrderInfo) : '-'} ({activeOrderInfo.pincode || 'Gurugram'})
                   </p>
                   {activeOrderInfo.items && (
                     <p className="text-[11px] text-ink font-medium mt-1">

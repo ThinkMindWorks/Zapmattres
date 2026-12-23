@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { deliveryPromise } from '@/lib/delivery'
 import type { Product } from '@/lib/types'
 
 export default function ProductCard({ product }: { product: Product }) {
@@ -24,7 +25,7 @@ export default function ProductCard({ product }: { product: Product }) {
         )}
         {available && (
           <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-white">
-            Delivers Today
+            {deliveryPromise().sameDay ? 'Delivers Today' : 'Next Business Day'}
           </span>
         )}
         {variant && variant.discount_percent > 0 && (

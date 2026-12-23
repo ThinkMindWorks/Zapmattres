@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { getProductBySlug, getAllProducts } from '@/lib/catalog-store'
 import PDPClient from '@/components/PDPClient'
+import { deliveryPromise } from '@/lib/delivery'
 
 // Catalog (price, inventory, status) is edited live from /admin — never
 // cache/pre-render product pages, so edits show up without a redeploy.
@@ -71,7 +72,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {faqJsonLd && (
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       )}
-      <PDPClient product={product} />
+      <PDPClient product={product} promise={deliveryPromise()} />
     </>
   )
 }

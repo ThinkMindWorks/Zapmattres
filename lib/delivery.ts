@@ -1,62 +1,48 @@
-// Delivery coverage + ETD (Estimated Time of Delivery) engine.
-// Demo implementation: a pincode-prefix -> zone map.
-// Replace `PINCODE_ZONE_MAP` with a real pincode master table (DB-backed)
-// or a courier/logistics API lookup in production.
+// Delivery rules (pure functions, safe to import from client components).
+// Which areas are serviceable lives in the database, see lib/pincodes.ts and
+// /admin → Pincodes.
 
 export interface DeliveryResult {
   covered: boolean
-  zone?: string
-  etaHours?: number
   city?: string
+  etaHours?: number
   message: string
   pickupAvailable: boolean
 }
 
-// Pincode first-3-digit prefix -> { zone, city }
-// This demo map covers major metros. Extend with your real serviceable area list.
-const PINCODE_ZONE_MAP: Record<string, { zone: string; city: string }> = {
-  '110': { zone: 'NCR', city: 'Delhi' },
-  '122': { zone: 'NCR', city: 'Gurugram' },
-  '201': { zone: 'NCR', city: 'Noida' },
-  '400': { zone: 'Mumbai', city: 'Mumbai' },
-  '560': { zone: 'Bangalore', city: 'Bangalore' },
-  '600': { zone: 'Chennai', city: 'Chennai' },
-  '411': { zone: 'Pune', city: 'Pune' },
-  '500': { zone: 'Hyderabad', city: 'Hyderabad' },
-  '700': { zone: 'Kolkata', city: 'Kolkata' },
+export const NOT_SERVICEABLE_MESSAGE = 'Pin code not serviceable'
+
+/** Orders placed from this hour (IST, 24h clock) are delivered the next business day. */
+export const CUTOFF_HOUR_IST = 16
+
+/** Days we deliver on: 0 = Sunday … 6 = Saturday. */
+const BUSINESS_DAYS = [1, 2, 3, 4, 5, 6]
+
+const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
+export interface DeliveryPromise {
+  sameDay: boolean
+  /** e.g. "Thu, 24 Dec" */
+  dateLabel: string
 }
 
-export function checkDeliveryByPincode(pincode: string): DeliveryResult {
-  const clean = pincode.trim()
-  if (!/^\d{6}$/.test(clean)) {
-    return {
-      covered: false,
-      message: 'Please enter a valid 6-digit pincode.',
-      pickupAvailable: false,
-    }
+/** The delivery date promised for an order placed at `placedAt`. */
+export function deliveryPromise(placedAt: Date = new Date()): DeliveryPromise {
+  // Shift to IST, then read with the UTC getters so server timezone doesn't matter.
+  const ist = new Date(placedAt.getTime() + IST_OFFSET_MS)
+  const sameDay = BUSINESS_DAYS.includes(ist.getUTCDay()) && ist.getUTCHours() < CUTOFF_HOUR_IST
+  let day = ist
+  if (!sameDay) {
+    do day = new Date(day.getTime() + DAY_MS)
+    while (!BUSINESS_DAYS.includes(day.getUTCDay()))
   }
-
-  const prefix3 = clean.slice(0, 3)
-  const match = PINCODE_ZONE_MAP[prefix3]
-
-  if (match) {
-    return {
-      covered: true,
-      zone: match.zone,
-      city: match.city,
-      etaHours: 24,
-      message: `Great news! We deliver to ${match.city} today. Order now for delivery within 24 hours.`,
-      pickupAvailable: true,
-    }
-  }
-
-  return {
-    covered: false,
-    message: `We don't offer instant delivery to this pincode yet, but store pickup may be available nearby. Standard delivery (3-5 days) is possible — talk to Lira to confirm.`,
-    pickupAvailable: false,
-  }
+  const dateLabel = day.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })
+  return { sameDay, dateLabel }
 }
 
-export function zoneHasInventory(zone: string, inventoryCount: number): boolean {
-  return inventoryCount > 0 && Boolean(zone)
+/** Text for an order's delivery estimate. Orders from before the pincode rules keep their hours. */
+export function orderEtaLabel(order: { created_at: string; eta_hours: number }): string {
+  if (order.eta_hours > 24) return `within ${order.eta_hours} hours`
+  return `by ${deliveryPromise(new Date(order.created_at)).dateLabel}`
 }

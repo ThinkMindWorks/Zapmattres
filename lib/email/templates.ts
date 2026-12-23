@@ -1,4 +1,5 @@
 import type { Order, OrderStatus } from '../order-types'
+import { orderEtaLabel } from '../delivery'
 import { SITE_URL } from './transport'
 
 // ---------------------------------------------------------------------------
@@ -89,6 +90,7 @@ ${line('Order ID', `<strong>${esc(o.order_id)}</strong>`)}
 ${line('Placed', esc(new Date(o.created_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short' })) + ' IST')}
 ${line('Payment', esc(o.payment_mode))}
 ${line('Delivery', o.delivery_mode === 'instant_home' ? 'Home delivery' : 'Store pickup')}
+${line('Expected', esc(orderEtaLabel(o)))}
 ${opts.internal ? line('Customer', esc(o.customer_name)) : ''}
 ${line('Phone', esc(o.customer_phone))}
 ${o.customer_email ? line('Email', esc(o.customer_email)) : ''}
@@ -129,6 +131,7 @@ WHAT HAPPENS NEXT
 3. Your order is shipped only after confirmation.
 
 Delivering to: ${o.delivery_address}, ${o.pincode}
+Expected delivery: ${orderEtaLabel(o)}
 Track: ${SITE_URL}/track-order (order ID + phone)
 Questions? ${SUPPORT_PHONE}`
   return { subject, html, text }
@@ -237,7 +240,7 @@ export function internalOrderEmail(o: Order) {
   const html = layout({
     preheader: `New order ${o.order_id}: ${inr(o.total_amount)} (${o.payment_mode}) from ${o.customer_name}`,
     heading: `New order ${o.order_id}`,
-    intro: `${inr(o.total_amount)} · ${esc(o.payment_mode)} · ${o.delivery_mode === 'instant_home' ? 'Home delivery' : 'Store pickup'} · ETA ${o.eta_hours}h`,
+    intro: `${inr(o.total_amount)} · ${esc(o.payment_mode)} · ${o.delivery_mode === 'instant_home' ? 'Home delivery' : 'Store pickup'} · Deliver ${orderEtaLabel(o)}`,
     body:
       callTodo +
       itemsTable(o) +

@@ -4,6 +4,7 @@ import { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import type { Order } from '@/lib/orders'
+import { orderEtaLabel } from '@/lib/delivery'
 import { mapsLink } from '@/components/LocationPicker'
 
 export default function OrderConfirmationPage() {
@@ -67,7 +68,7 @@ function OrderConfirmationContent() {
           </div>
           <div className="mt-2 flex justify-between text-sm">
             <span className="text-ink-muted">Estimated delivery</span>
-            <span className="font-semibold text-ink">within {order.eta_hours} hours</span>
+            <span className="font-semibold text-ink">{orderEtaLabel(order)}</span>
           </div>
           <div className="mt-2 flex justify-between text-sm">
             <span className="text-ink-muted">Delivery mode</span>

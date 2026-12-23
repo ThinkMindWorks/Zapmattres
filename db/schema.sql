@@ -87,3 +87,19 @@ CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);
 -- Upgrade path for databases created before these columns existed (safe to re-run).
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_location JSONB;
+
+-- Serviceable delivery areas, managed from /admin → Pincodes. A customer pincode is
+-- serviceable when its first 3 digits match an enabled row. Safe to re-run: the
+-- starter rows are only inserted if missing, so admin changes are never overwritten.
+CREATE TABLE IF NOT EXISTS serviceable_pincodes (
+  prefix      TEXT PRIMARY KEY CHECK (prefix ~ '^[1-9][0-9]{2}$'),
+  city        TEXT NOT NULL,
+  enabled     BOOLEAN NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO serviceable_pincodes (prefix, city) VALUES
+  ('110', 'Delhi'), ('122', 'Gurugram'), ('201', 'Noida'), ('400', 'Mumbai'), ('411', 'Pune'),
+  ('500', 'Hyderabad'), ('560', 'Bangalore'), ('600', 'Chennai'), ('700', 'Kolkata')
+ON CONFLICT (prefix) DO NOTHING;
