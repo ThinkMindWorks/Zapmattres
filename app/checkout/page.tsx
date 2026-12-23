@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { getCart, cartTotal, clearCart, type CartItem } from '@/lib/cart'
-import { checkDeliveryByPincode } from '@/lib/delivery'
+import { NOT_SERVICEABLE_MESSAGE, type DeliveryResult } from '@/lib/delivery'
 import LocationPicker from '@/components/LocationPicker'
 import type { DeliveryLocation } from '@/lib/order-types'
 import type { PaymentOption } from '@/lib/types'
@@ -35,7 +35,23 @@ export default function CheckoutPage() {
     `rounded-lg border px-4 py-2.5 text-sm focus:border-primary focus:outline-none ${touched && empty ? 'border-danger' : 'border-border'}`
 
   const total = cartTotal(cart)
-  const delivery = form.pincode.length === 6 ? checkDeliveryByPincode(form.pincode) : null
+  // Serviceability is configured in /admin, so ask the server. The result is kept
+  // with the pincode it belongs to, so a stale answer is never applied.
+  const [checked, setChecked] = useState<{ pincode: string; result: DeliveryResult } | null>(null)
+  useEffect(() => {
+    const pincode = form.pincode
+    if (pincode.length !== 6) return
+    let cancelled = false
+    fetch(`/api/delivery-check?pincode=${pincode}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((result) => !cancelled && result && setChecked({ pincode, result }))
+      .catch(() => {}) // the server checks again when the order is placed
+    return () => {
+      cancelled = true
+    }
+  }, [form.pincode])
+  const delivery = checked && checked.pincode === form.pincode ? checked.result : null
+  const notServiceable = delivery !== null && !delivery.covered
 
   // Payment methods available for checkout = intersection of every cart item's
   // storefront payment_options (set per-product in the Catalog Manager).
@@ -66,6 +82,10 @@ export default function CheckoutPage() {
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
       setError('Please enter a valid email address.')
+      return
+    }
+    if (notServiceable) {
+      setError(NOT_SERVICEABLE_MESSAGE)
       return
     }
     if (cart.length === 0) {
@@ -174,6 +194,14 @@ export default function CheckoutPage() {
                 onChange={(e) => setForm({ ...form, pincode: e.target.value.replace(/\D/g, '').slice(0, 6) })}
                 className={`${field(form.pincode.length !== 6)} sm:col-span-2`}
               />
+              {delivery && (
+                <div
+                  role={delivery.covered ? 'status' : 'alert'}
+                  className={`rounded-lg p-3 sm:col-span-2 text-sm ${delivery.covered ? 'bg-accent-light text-accent' : 'border border-danger bg-danger/10 font-semibold text-danger'}`}
+                >
+                  {delivery.message}
+                </div>
+              )}
               <textarea
                 placeholder="Full Delivery Address *"
                 required
@@ -189,11 +217,6 @@ export default function CheckoutPage() {
                 <LocationPicker value={location} onChange={setLocation} invalid={touched && !location} />
               </div>
             </div>
-            {delivery && (
-              <div className={`mt-3 rounded-lg p-3 text-sm ${delivery.covered ? 'bg-accent-light text-accent' : 'bg-surface-alt text-ink-muted'}`}>
-                {delivery.message}
-              </div>
-            )}
           </div>
 
           <div className="rounded-xl border border-border p-5">
@@ -263,7 +286,7 @@ export default function CheckoutPage() {
           </div>
           <button
             onClick={handleSubmit}
-            disabled={submitting}
+            disabled={submitting || notServiceable}
             className="mt-5 w-full rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
           >
             {submitting

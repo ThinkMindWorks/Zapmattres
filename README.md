@@ -201,3 +201,12 @@ SUPPORT_PHONE=+91 XXXXX XXXXX                           # shown in email footers
 `shop@zapmattress.com` must be a real Google Workspace mailbox (or Gmail account) with
 2-Step Verification on. Without `SMTP_USER`/`SMTP_PASS` emails are skipped with a log warning.
 Templates live in `lib/email/templates.ts`.
+
+## Delivery areas and timing
+
+- Serviceable areas are managed in **/admin → Pincodes** (first 3 digits + city, with an
+  on/off switch). Other pincodes see "Pin code not serviceable" and cannot check out.
+- We deliver all seven days. Orders placed from **4:00 PM IST** are promised for the next day.
+- **Public holidays** (managed in the same admin tab) move delivery to the next day. Three
+  national holidays for 2027 are pre-filled; add each year's dates there.
+- Upgrading: run `npm run db:schema` once **before** restarting the app.

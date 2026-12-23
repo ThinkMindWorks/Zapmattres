@@ -87,3 +87,34 @@ CREATE INDEX IF NOT EXISTS idx_orders_created_at ON orders (created_at DESC);
 -- Upgrade path for databases created before these columns existed (safe to re-run).
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS customer_email TEXT;
 ALTER TABLE orders ADD COLUMN IF NOT EXISTS delivery_location JSONB;
+
+-- Serviceable delivery areas, managed from /admin → Pincodes. A customer pincode is
+-- serviceable when its first 3 digits match an enabled row. Safe to re-run: the
+-- starter rows are only inserted if missing, so admin changes are never overwritten.
+CREATE TABLE IF NOT EXISTS serviceable_pincodes (
+  prefix      TEXT PRIMARY KEY CHECK (prefix ~ '^[1-9][0-9]{2}$'),
+  city        TEXT NOT NULL,
+  enabled     BOOLEAN NOT NULL DEFAULT true,
+  created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+INSERT INTO serviceable_pincodes (prefix, city) VALUES
+  ('110', 'Delhi'), ('122', 'Gurugram'), ('201', 'Noida'), ('400', 'Mumbai'), ('411', 'Pune'),
+  ('500', 'Hyderabad'), ('560', 'Bangalore'), ('600', 'Chennai'), ('700', 'Kolkata')
+ON CONFLICT (prefix) DO NOTHING;
+
+-- Public holidays, managed from /admin → Pincodes. We deliver every day, except that on
+-- an enabled holiday delivery moves to the next day. Safe to re-run.
+CREATE TABLE IF NOT EXISTS public_holidays (
+  day         TEXT PRIMARY KEY CHECK (day ~ '^\d{4}-\d{2}-\d{2}$'),
+  name        TEXT NOT NULL,
+  enabled     BOOLEAN NOT NULL DEFAULT true
+);
+
+INSERT INTO public_holidays (day, name) VALUES
+  ('2027-01-26', 'Republic Day'), ('2027-08-15', 'Independence Day'), ('2027-10-02', 'Gandhi Jayanti')
+ON CONFLICT (day) DO NOTHING;
+
+-- Delivery date promised when the order was placed (YYYY-MM-DD).
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS promised_date TEXT;

@@ -9,7 +9,7 @@ const FAQS = [
   {
     category: 'Delivery',
     items: [
-      { q: 'How fast is delivery?', a: 'Most orders in serviceable areas are delivered within 24 hours. Use the pincode checker on any product page or the Delivery Check page to confirm your area.' },
+      { q: 'How fast is delivery?', a: 'In serviceable areas, orders placed before 4 PM are delivered the same day. Orders placed after 4 PM are delivered the next day. We deliver all seven days; on public holidays, delivery moves to the next day. Use the pincode checker on any product page or the Delivery Check page to confirm your area.' },
       { q: 'How do I know if my area is covered?', a: 'Enter your pincode on the homepage, any product page, or ask Lira directly — she can check availability for you by voice.' },
       { q: 'Can I pick up from a store instead?', a: 'Yes — select "Store Pickup" at checkout, or check individual product pages for pickup availability.' },
     ],

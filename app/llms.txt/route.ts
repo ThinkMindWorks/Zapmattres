@@ -19,7 +19,7 @@ export async function GET() {
     '- Tagline: Same Day Mattress Delivery',
     '- Founded: July 2026',
     '- Orders processed: 5,000+ in the first 4 months',
-    '- Delivery: most serviceable pincodes receive mattresses within 24 hours',
+    '- Delivery: serviceable pincodes only; orders before 4 PM IST arrive the same day, later orders the next day (7 days a week; holidays move to the next day)',
     '- Payment: Cash on Delivery, Pre-Payment, or Call to Order — varies by product',
     '- Brands carried: multi-brand (memory foam, orthopedic, latex, pocket spring, cooling grid)',
     '- AI voice agent "Lira" helps with: mattress recommendations by sleep position/budget/medical',

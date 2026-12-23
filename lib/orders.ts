@@ -27,6 +27,7 @@ interface OrderRow {
   payment_mode: Order['payment_mode']
   status: OrderStatus
   eta_hours: number
+  promised_date: string | null
   created_at: Date
 }
 
@@ -45,6 +46,7 @@ function rowToOrder(row: OrderRow): Order {
     payment_mode: row.payment_mode,
     status: row.status,
     eta_hours: row.eta_hours,
+    promised_date: row.promised_date,
     created_at: new Date(row.created_at).toISOString(),
   }
 }
@@ -112,7 +114,8 @@ export function normalizePhone(phone: string): string {
 
 export async function createOrder(
   input: CreateOrderInput,
-  etaHours: number
+  etaHours: number,
+  promisedDate: string
 ): Promise<Order> {
   // Merge duplicate lines (same product + size) so stock is checked once.
   const wanted = new Map<string, { product_id: string; size_label: string; quantity: number }>()
@@ -205,13 +208,14 @@ export async function createOrder(
       payment_mode: input.payment_mode,
       status,
       eta_hours: etaHours,
+      promised_date: promisedDate,
       created_at: new Date().toISOString(),
     }
     await q(
       `INSERT INTO orders (
         order_id, items, total_amount, customer_name, customer_phone, customer_email, delivery_address,
-        pincode, delivery_location, delivery_mode, payment_mode, status, eta_hours, created_at
-      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14)`,
+        pincode, delivery_location, delivery_mode, payment_mode, status, eta_hours, created_at, promised_date
+      ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
       [
         order.order_id,
         JSON.stringify(order.items),
@@ -227,6 +231,7 @@ export async function createOrder(
         order.status,
         order.eta_hours,
         order.created_at,
+        order.promised_date,
       ]
     )
     return order

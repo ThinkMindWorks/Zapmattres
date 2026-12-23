@@ -7,6 +7,7 @@ import AdminShell, { type AdminTab } from '@/components/admin/AdminShell'
 import CatalogTab from '@/components/admin/CatalogTab'
 import InventoryTab from '@/components/admin/InventoryTab'
 import OrdersTab from '@/components/admin/OrdersTab'
+import PincodesTab from '@/components/admin/PincodesTab'
 
 export default function AdminPage() {
   const [tab, setTab] = useState<AdminTab>('catalog')
@@ -35,6 +36,7 @@ export default function AdminPage() {
       {tab === 'catalog' && <CatalogTab products={products} onRefresh={loadProducts} />}
       {tab === 'inventory' && <InventoryTab products={products} onRefresh={loadProducts} />}
       {tab === 'orders' && <OrdersTab orders={orders} onRefresh={loadOrders} />}
+      {tab === 'pincodes' && <PincodesTab />}
     </AdminShell>
   )
 }

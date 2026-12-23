@@ -46,8 +46,9 @@ export default function DeliveryCheckWidget({ compact = false }: { compact?: boo
       </div>
       {result && (
         <div
+          role={result.covered ? 'status' : 'alert'}
           className={`mt-3 rounded-xl p-3 text-sm ${
-            result.covered ? 'bg-accent-light text-accent' : 'bg-surface-alt text-ink-muted'
+            result.covered ? 'bg-accent-light text-accent' : 'border border-danger bg-danger/10 font-semibold text-danger'
           }`}
         >
           {result.message}
