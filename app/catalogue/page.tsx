@@ -1,5 +1,6 @@
 import { getAllProducts, getCategories, getBrands } from '@/lib/catalog-store'
 import ProductCard from '@/components/ProductCard'
+import { currentPromise } from '@/lib/holidays'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
@@ -14,6 +15,7 @@ export default async function CataloguePage(props: {
   searchParams: Promise<{ category?: string; brand?: string; firmness?: string }>
 }) {
   const searchParams = await props.searchParams
+  const promise = await currentPromise()
   const [allProducts, categories, brands] = await Promise.all([
     getAllProducts({ activeOnly: true }),
     getCategories(),
@@ -59,7 +61,7 @@ export default async function CataloguePage(props: {
         {/* Grid */}
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
           {products.map((p) => (
-            <ProductCard key={p.product_id} product={p} />
+            <ProductCard key={p.product_id} product={p} promise={promise} />
           ))}
           {products.length === 0 && (
             <p className="col-span-full py-10 text-center text-sm text-ink-muted">

@@ -1,5 +1,6 @@
 import { query } from './db'
-import { deliveryPromise, NOT_SERVICEABLE_MESSAGE, type DeliveryResult } from './delivery'
+import { currentPromise } from './holidays'
+import { NOT_SERVICEABLE_MESSAGE, type DeliveryResult } from './delivery'
 
 export interface ServiceablePincode {
   prefix: string
@@ -43,14 +44,15 @@ export async function checkDeliveryByPincode(pincode: string, now: Date = new Da
     return { covered: false, message: NOT_SERVICEABLE_MESSAGE, pickupAvailable: false }
   }
   const { city } = rows[0]
-  const p = deliveryPromise(now)
+  const p = await currentPromise(now)
   return {
     covered: true,
     city,
     etaHours: 24,
+    promisedDate: p.date,
     message: p.sameDay
       ? `Great news! We deliver to ${city}. Order before 4 PM for delivery today (${p.dateLabel}).`
-      : `Great news! We deliver to ${city}. Orders placed now are delivered the next business day (${p.dateLabel}).`,
+      : `Great news! We deliver to ${city}. Orders placed now are delivered on ${p.dateLabel}.`,
     pickupAvailable: true,
   }
 }

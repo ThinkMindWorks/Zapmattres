@@ -16,7 +16,7 @@ export default function PDPClient({ product, promise }: { product: Product; prom
       ? `delivers in ${product.standard_eta_hours}h`
       : promise.sameDay
         ? 'delivers today'
-        : `delivers next business day (${promise.dateLabel})`
+        : `delivers on ${promise.dateLabel}`
   const [variantIdx, setVariantIdx] = useState(0)
   const [wishlisted, setWishlisted] = useState(false)
   const [added, setAdded] = useState(false)

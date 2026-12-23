@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     if (!delivery.covered) {
       return NextResponse.json({ error: delivery.message }, { status: 400 })
     }
-    const order = await createOrder(parsed.data, delivery.etaHours || 24)
+    const order = await createOrder(parsed.data, delivery.etaHours || 24, delivery.promisedDate!)
     notifyOrderPlaced(order) // async, never blocks or fails the order
     return NextResponse.json({ order })
   } catch (err) {

@@ -55,5 +55,7 @@ export interface Order {
   payment_mode: PaymentMode
   status: OrderStatus
   eta_hours: number
+  /** Delivery date promised at checkout (YYYY-MM-DD); absent on older orders */
+  promised_date?: string | null
   created_at: string
 }

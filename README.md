@@ -206,6 +206,7 @@ Templates live in `lib/email/templates.ts`.
 
 - Serviceable areas are managed in **/admin → Pincodes** (first 3 digits + city, with an
   on/off switch). Other pincodes see "Pin code not serviceable" and cannot check out.
-- Orders placed from **4:00 PM IST** (or on Sunday) are promised for the next business day
-  (Monday–Saturday; public holidays are not handled). Rules: `lib/delivery.ts`.
+- We deliver all seven days. Orders placed from **4:00 PM IST** are promised for the next day.
+- **Public holidays** (managed in the same admin tab) move delivery to the next day. Three
+  national holidays for 2027 are pre-filled; add each year's dates there.
 - Upgrading: run `npm run db:schema` once **before** restarting the app.

@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { getAllProducts } from '@/lib/catalog-store'
 import ProductCard from '@/components/ProductCard'
+import { currentPromise } from '@/lib/holidays'
 import DeliveryCheckWidget from '@/components/DeliveryCheckWidget'
 
 // Catalog is edited live from /admin — never cache/pre-render this page.
@@ -8,6 +9,7 @@ export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
   const allProducts = await getAllProducts({ activeOnly: true })
+  const promise = await currentPromise()
   const products = allProducts.slice(0, 8)
 
   return (
@@ -98,7 +100,7 @@ export default async function HomePage() {
         </div>
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {products.map((p) => (
-            <ProductCard key={p.product_id} product={p} />
+            <ProductCard key={p.product_id} product={p} promise={promise} />
           ))}
           {products.length === 0 && (
             <p className="col-span-full text-sm text-ink-muted">

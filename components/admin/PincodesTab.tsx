@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import type { ServiceablePincode } from '@/lib/pincodes'
+import HolidaysSection from './HolidaysSection'
+import Toggle from './Toggle'
 
 export default function PincodesTab() {
   const [rows, setRows] = useState<ServiceablePincode[]>([])
@@ -102,23 +104,14 @@ export default function PincodesTab() {
                 <td className={`px-4 py-3 font-semibold ${r.enabled ? 'text-ink' : 'text-ink-soft'}`}>{r.prefix}</td>
                 <td className={`px-4 py-3 ${r.enabled ? 'text-ink' : 'text-ink-soft'}`}>{r.city}</td>
                 <td className="px-4 py-3 text-right">
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={r.enabled}
-                    aria-label={`Delivery to ${r.prefix} ${r.city}`}
-                    onClick={() => toggle(r)}
-                    className={`relative inline-block h-6 w-11 rounded-full transition-colors ${r.enabled ? 'bg-primary' : 'bg-ink-soft/40'}`}
-                  >
-                    <span
-                      className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${r.enabled ? 'translate-x-5' : ''}`}
-                    />
-                  </button>
+                  <Toggle on={r.enabled} label={`Delivery to ${r.prefix} ${r.city}`} onClick={() => toggle(r)} />
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
+
+        <HolidaysSection />
       </div>
     </div>
   )
