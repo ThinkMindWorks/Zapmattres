@@ -110,34 +110,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* VIDEO TESTIMONIALS */}
-      <section className="bg-surface-alt py-14">
-        <div className="container-page">
-          <h2 className="text-center text-2xl font-bold text-ink sm:text-3xl">What our customers say</h2>
-          <p className="mx-auto mt-2 max-w-xl text-center text-sm text-ink-muted">
-            Real customers, real same-day deliveries.
-          </p>
-          <div className="mt-8 grid gap-5 sm:grid-cols-3">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="overflow-hidden rounded-2xl border border-border bg-white shadow-card">
-                <div className="flex aspect-video items-center justify-center bg-ink/90 text-white">
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z" /></svg>
-                    </div>
-                    <span className="text-xs text-white/70">Video testimonial {i} — placeholder</span>
-                  </div>
-                </div>
-                <div className="p-4">
-                  <p className="text-sm font-semibold text-ink">Customer Name</p>
-                  <p className="text-xs text-ink-muted">Delivered same day in [City]</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* CTA STRIP */}
       <section className="container-page py-14 text-center">
         <h2 className="text-2xl font-bold text-ink sm:text-3xl">Let Lira find your perfect mattress</h2>
