@@ -8,6 +8,7 @@ import { addToCart } from '@/lib/cart'
 import DeliveryCheckWidget from './DeliveryCheckWidget'
 import type { DeliveryPromise } from '@/lib/delivery'
 import TalkToLiraButton from './TalkToLiraButton'
+import ProductMedia from './ProductMedia'
 
 export default function PDPClient({ product, promise }: { product: Product; promise: DeliveryPromise }) {
   // Same-day products follow the 4 PM cutoff; slower ones keep their configured hours.
@@ -58,25 +59,7 @@ export default function PDPClient({ product, promise }: { product: Product; prom
       </nav>
 
       <div className="grid gap-10 lg:grid-cols-2">
-        {/* Gallery */}
-        <div>
-          <div className="aspect-square overflow-hidden rounded-2xl border border-border bg-surface-alt">
-            {product.image_urls[0] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={product.image_urls[0]} alt={product.product_name} className="h-full w-full object-cover" />
-            ) : (
-              <div className="flex h-full items-center justify-center text-ink-soft">No image available</div>
-            )}
-          </div>
-          {product.image_urls.length > 1 && (
-            <div className="mt-3 flex gap-2 overflow-x-auto">
-              {product.image_urls.map((url, i) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={i} src={url} alt="" className="h-16 w-16 flex-shrink-0 rounded-lg border border-border object-cover" />
-              ))}
-            </div>
-          )}
-        </div>
+        <ProductMedia product={product} />
 
         {/* Buy box */}
         <div>

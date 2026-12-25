@@ -121,6 +121,16 @@ export default function ProductFormModal({
       ? Math.round(((form.mrp - form.selling_price) / form.mrp) * 100)
       : null
 
+  // Keeps any further images (from bulk upload) that the three fields don't show.
+  const setImageUrl = (index: number, value: string) => {
+    setForm((f) => {
+      const next = [...f.image_urls]
+      while (next.length <= index) next.push('')
+      next[index] = value
+      return { ...f, image_urls: next }
+    })
+  }
+
   const togglePayment = (opt: PaymentOption) => {
     setForm((f) => ({
       ...f,
@@ -146,7 +156,8 @@ export default function ProductFormModal({
       ...form,
       recommended_for: recommendedText.split(',').map((s) => s.trim()).filter(Boolean),
       faq_block: parseFaq(faqText),
-      image_urls: form.image_urls.filter(Boolean).length ? form.image_urls.filter(Boolean) : [''],
+      image_urls: form.image_urls.map((u) => u.trim()).filter(Boolean),
+      video_url: form.video_url?.trim() || '',
     }
     try {
       const url = product ? `/api/admin/products/${product.product_id}` : '/api/admin/products'
@@ -312,10 +323,12 @@ export default function ProductFormModal({
 
           <Section title="Media">
             <Grid>
-              <Field label="Image URL">
-                <Input value={form.image_urls[0] || ''} onChange={(v) => setForm({ ...form, image_urls: [v] })} placeholder="https://..." />
-              </Field>
-              <Field label="Video URL (optional)">
+              {[0, 1, 2].map((i) => (
+                <Field key={i} label={i === 0 ? 'Image URL 1 (main)' : `Image URL ${i + 1} (optional)`} full>
+                  <Input value={form.image_urls[i] || ''} onChange={(v) => setImageUrl(i, v)} placeholder="https://..." />
+                </Field>
+              ))}
+              <Field label="Video URL (optional)" hint="YouTube, Vimeo, Google Drive or a direct .mp4 link. Plays on the product page." full>
                 <Input value={form.video_url || ''} onChange={(v) => setForm({ ...form, video_url: v })} placeholder="https://..." />
               </Field>
             </Grid>
