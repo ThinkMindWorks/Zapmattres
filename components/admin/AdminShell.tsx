@@ -71,15 +71,15 @@ export default function AdminShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-surface-alt">
-      <aside className="sticky top-0 flex h-screen w-56 flex-none flex-col border-r border-border bg-white p-3.5 max-md:h-auto max-md:w-full max-md:flex-row max-md:items-center max-md:gap-4 max-md:border-b max-md:border-r-0">
+    <div className="flex min-h-screen bg-surface-alt max-md:flex-col">
+      <aside className="sticky top-0 flex h-screen w-56 flex-none flex-col border-r border-border bg-white p-3.5 max-md:z-30 max-md:h-auto max-md:w-full max-md:flex-row max-md:flex-wrap max-md:items-center max-md:justify-between max-md:gap-2 max-md:border-b max-md:border-r-0">
         <div className="mb-6 flex items-center gap-2.5 px-1.5 max-md:mb-0">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-white">
             Z
           </div>
           <span className="font-bold text-ink">Zapmattress</span>
         </div>
-        <nav className="flex flex-col gap-1 max-md:flex-row max-md:overflow-x-auto">
+        <nav className="flex flex-col gap-1 max-md:order-last max-md:grid max-md:w-full max-md:grid-cols-2">
           {NAV.map((item) => (
             <button
               key={item.key}
@@ -98,7 +98,7 @@ export default function AdminShell({
             </button>
           ))}
         </nav>
-        <div className="mt-auto border-t border-border pt-3 max-md:ml-auto max-md:border-l max-md:border-t-0 max-md:pl-3 max-md:pt-0">
+        <div className="mt-auto border-t border-border pt-3 max-md:border-t-0 max-md:pt-0">
           <button
             onClick={handleLogout}
             className="flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-semibold text-ink-muted hover:bg-surface-alt hover:text-ink"

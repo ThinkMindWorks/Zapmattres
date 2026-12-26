@@ -35,7 +35,7 @@ export default function OrdersTab({
 
   return (
     <div>
-      <div className="sticky top-0 z-10 border-b border-border bg-surface-alt px-6 py-4">
+      <div className="sticky top-0 z-10 max-md:static border-b border-border bg-surface-alt px-4 py-4 sm:px-6">
         <h1 className="text-lg font-bold text-ink">Orders</h1>
         <p className="text-xs text-ink-muted">Click a row for customer &amp; item details. Change status from the dropdown.</p>
       </div>
