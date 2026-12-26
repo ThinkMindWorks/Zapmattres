@@ -607,7 +607,7 @@ export default function VoiceAssistantPanel({ isOpen, onClose }: VoiceAssistantP
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: '100%', opacity: 0 }}
           transition={{ type: 'spring', damping: 28, stiffness: 240 }}
-          className="relative w-full sm:max-w-[460px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-border overflow-hidden flex flex-col z-10 p-6 select-none"
+          className="relative w-full sm:max-w-[460px] bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl border border-border max-h-[92dvh] overflow-y-auto flex flex-col z-10 p-5 sm:p-6 select-none"
         >
           {/* Mobile Drag Notch */}
           <div className="sm:hidden w-12 h-1 rounded-full bg-neutral-200 mx-auto -mt-2 mb-4" />
@@ -657,7 +657,7 @@ export default function VoiceAssistantPanel({ isOpen, onClose }: VoiceAssistantP
             <div className="flex items-center gap-2">
               <button
                 onClick={handleToggleMute}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-alt transition"
+                className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-alt transition"
                 title={isMuted ? 'Unmute Audio' : 'Mute Audio'}
                 aria-label="Toggle Mute"
               >
@@ -665,7 +665,7 @@ export default function VoiceAssistantPanel({ isOpen, onClose }: VoiceAssistantP
               </button>
               <button
                 onClick={handleClose}
-                className="w-9 h-9 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-alt transition"
+                className="w-11 h-11 rounded-full flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-alt transition"
                 aria-label="Close Voice Assistant"
               >
                 <X className="w-4 h-4" />

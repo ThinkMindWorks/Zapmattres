@@ -4,12 +4,11 @@ import { useState } from 'react'
 import { parseVideoUrl } from '@/lib/video'
 import type { Product } from '@/lib/types'
 
-/** Image gallery plus, when the product has a video URL, a video player below it. */
-export default function ProductMedia({ product }: { product: Product }) {
+/** Main image with thumbnails. */
+export function ProductGallery({ product }: { product: Product }) {
   const images = product.image_urls.filter(Boolean)
   const [selected, setSelected] = useState(0)
   const main = images[selected] ?? images[0]
-  const video = parseVideoUrl(product.video_url)
 
   return (
     <div>
@@ -39,30 +38,37 @@ export default function ProductMedia({ product }: { product: Product }) {
           ))}
         </div>
       )}
+    </div>
+  )
+}
 
-      {video && (
-        <div className="mt-5">
-          <h2 className="mb-2 text-sm font-semibold text-ink">Product video</h2>
-          {video.type === 'link' ? (
-            <a href={video.src} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline">
-              ▶ Watch product video
-            </a>
+/** Video player, rendered only when the product has a video URL. */
+export function ProductVideo({ product, className = '' }: { product: Product; className?: string }) {
+  const video = parseVideoUrl(product.video_url)
+  const poster = product.image_urls.find(Boolean)
+  if (!video) return null
+
+  return (
+    <div className={className}>
+      <h2 className="mb-2 text-sm font-semibold text-ink">Product video</h2>
+      {video.type === 'link' ? (
+        <a href={video.src} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-primary hover:underline">
+          ▶ Watch product video
+        </a>
+      ) : (
+        <div className="aspect-video overflow-hidden rounded-2xl border border-border bg-black">
+          {video.type === 'embed' ? (
+            <iframe
+              src={video.src}
+              title={`${product.product_name} video`}
+              loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+              referrerPolicy="strict-origin-when-cross-origin"
+              className="h-full w-full border-0"
+            />
           ) : (
-            <div className="aspect-video overflow-hidden rounded-2xl border border-border bg-black">
-              {video.type === 'embed' ? (
-                <iframe
-                  src={video.src}
-                  title={`${product.product_name} video`}
-                  loading="lazy"
-                  allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  referrerPolicy="strict-origin-when-cross-origin"
-                  className="h-full w-full border-0"
-                />
-              ) : (
-                <video src={video.src} controls playsInline preload="metadata" poster={images[0]} className="h-full w-full" />
-              )}
-            </div>
+            <video src={video.src} controls playsInline preload="metadata" poster={poster} className="h-full w-full" />
           )}
         </div>
       )}

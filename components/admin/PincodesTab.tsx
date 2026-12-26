@@ -55,7 +55,7 @@ export default function PincodesTab() {
 
   return (
     <div>
-      <div className="sticky top-0 z-10 border-b border-border bg-surface-alt px-6 py-4">
+      <div className="sticky top-0 z-10 max-md:static border-b border-border bg-surface-alt px-4 py-4 sm:px-6">
         <h1 className="text-lg font-bold text-ink">Pincodes</h1>
         <p className="text-xs text-ink-muted">
           Customers can only check out if the first 3 digits of their pincode are enabled here.
