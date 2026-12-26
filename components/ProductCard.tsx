@@ -10,7 +10,7 @@ export default function ProductCard({ product, promise }: { product: Product; pr
   return (
     <Link
       href={`/product/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-elevated"
+      className="group flex min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-white transition-shadow hover:shadow-elevated"
     >
       <div className="relative aspect-square w-full overflow-hidden bg-surface-alt">
         {product.image_urls[0] ? (
@@ -24,7 +24,7 @@ export default function ProductCard({ product, promise }: { product: Product; pr
           <div className="flex h-full items-center justify-center text-ink-soft">No image</div>
         )}
         {available && (
-          <span className="absolute left-2 top-2 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-white">
+          <span className="absolute bottom-2 left-2 rounded-full bg-accent px-2.5 py-1 text-[11px] font-semibold text-white">
             {promise.sameDay ? 'Delivers Today' : `Delivers ${promise.dateLabel}`}
           </span>
         )}
@@ -34,7 +34,7 @@ export default function ProductCard({ product, promise }: { product: Product; pr
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-1 p-4">
+      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         <span className="text-xs font-medium text-ink-soft">{product.brand}</span>
         <h3 className="line-clamp-2 text-sm font-semibold text-ink">{product.product_name}</h3>
         <p className="line-clamp-1 text-xs text-ink-muted">{product.firmness} · {product.category}</p>
@@ -46,7 +46,7 @@ export default function ProductCard({ product, promise }: { product: Product; pr
           </div>
         )}
         {variant && (
-          <div className="mt-2 flex items-baseline gap-2">
+          <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
             <span className="text-lg font-bold text-ink">₹{variant.selling_price.toLocaleString('en-IN')}</span>
             {variant.discount_percent > 0 && (
               <span className="text-xs text-ink-soft line-through">₹{variant.mrp.toLocaleString('en-IN')}</span>

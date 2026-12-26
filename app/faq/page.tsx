@@ -51,11 +51,12 @@ export default function FaqPage() {
             <h2 className="text-lg font-bold text-ink">{group.category}</h2>
             <div className="mt-3 divide-y divide-border rounded-xl border border-border">
               {group.items.map((item) => (
-                <details key={item.q} className="group p-4">
-                  <summary className="cursor-pointer list-none text-sm font-semibold text-ink">
+                <details key={item.q} className="group">
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
                     {item.q}
+                    <span aria-hidden="true" className="text-lg font-normal text-ink-muted transition-transform group-open:rotate-45">+</span>
                   </summary>
-                  <p className="mt-2 text-sm text-ink-muted">{item.a}</p>
+                  <p className="px-4 pb-4 text-sm text-ink-muted">{item.a}</p>
                 </details>
               ))}
             </div>

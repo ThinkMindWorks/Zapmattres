@@ -32,16 +32,16 @@ export default function CartPage() {
     <div className="container-page py-8">
       <h1 className="text-2xl font-bold text-ink">Your Cart</h1>
       <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
           {cart.map((item) => (
-            <div key={`${item.product_id}-${item.size_label}`} className="flex gap-4 rounded-xl border border-border p-4">
+            <div key={`${item.product_id}-${item.size_label}`} className="flex gap-3 rounded-xl border border-border p-3 sm:gap-4 sm:p-4">
               <div className="h-20 w-20 flex-shrink-0 overflow-hidden rounded-lg bg-surface-alt">
                 {item.image_url && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={item.image_url} alt={item.product_name} className="h-full w-full object-cover" />
                 )}
               </div>
-              <div className="flex-1">
+              <div className="min-w-0 flex-1">
                 <p className="text-xs text-ink-soft">{item.brand}</p>
                 <Link href={`/product/${item.slug}`} className="text-sm font-semibold text-ink hover:text-primary">
                   {item.product_name}
@@ -50,14 +50,16 @@ export default function CartPage() {
                 <div className="mt-2 flex items-center gap-3">
                   <div className="flex items-center rounded-full border border-border">
                     <button
-                      className="px-3 py-1 text-sm"
+                      aria-label="Decrease quantity"
+                      className="h-11 w-11 text-lg"
                       onClick={() => updateQuantity(item.product_id, item.size_label, item.quantity - 1)}
                     >
                       −
                     </button>
                     <span className="px-2 text-sm">{item.quantity}</span>
                     <button
-                      className="px-3 py-1 text-sm"
+                      aria-label="Increase quantity"
+                      className="h-11 w-11 text-lg"
                       onClick={() => updateQuantity(item.product_id, item.size_label, item.quantity + 1)}
                     >
                       +
@@ -65,13 +67,13 @@ export default function CartPage() {
                   </div>
                   <button
                     onClick={() => removeFromCart(item.product_id, item.size_label)}
-                    className="text-xs font-medium text-danger hover:underline"
+                    className="min-h-11 px-2 text-sm font-medium text-danger hover:underline"
                   >
                     Remove
                   </button>
                 </div>
               </div>
-              <div className="text-sm font-semibold text-ink">
+              <div className="flex-none text-sm font-semibold text-ink">
                 ₹{(item.selling_price * item.quantity).toLocaleString('en-IN')}
               </div>
             </div>

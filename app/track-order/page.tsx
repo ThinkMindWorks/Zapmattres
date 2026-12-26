@@ -44,7 +44,7 @@ export default function TrackOrderPage() {
           onChange={(e) => setOrderId(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           placeholder="Order ID, e.g. ZM1A2B3C4D"
-          className="flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
         />
         <input
           value={phone}
@@ -52,7 +52,7 @@ export default function TrackOrderPage() {
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           inputMode="tel"
           placeholder="Phone number"
-          className="flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
         />
         <button
           onClick={handleSearch}

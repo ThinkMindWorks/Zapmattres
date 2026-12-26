@@ -34,12 +34,12 @@ export default function DeliveryCheckWidget({ compact = false }: { compact?: boo
           onChange={(e) => setPincode(e.target.value.replace(/\D/g, ''))}
           onKeyDown={(e) => e.key === 'Enter' && handleCheck()}
           placeholder="Enter 6-digit pincode"
-          className="flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
+          className="min-h-11 min-w-0 flex-1 rounded-full border border-border px-4 py-2.5 text-sm focus:border-primary focus:outline-none"
         />
         <button
           onClick={handleCheck}
           disabled={loading || pincode.length !== 6}
-          className="rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
+          className="min-h-11 flex-none rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-hover disabled:opacity-50"
         >
           {loading ? '...' : 'Check'}
         </button>

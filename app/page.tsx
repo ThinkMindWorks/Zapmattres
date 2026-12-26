@@ -3,6 +3,7 @@ import { getAllProducts } from '@/lib/catalog-store'
 import ProductCard from '@/components/ProductCard'
 import { currentPromise } from '@/lib/holidays'
 import DeliveryCheckWidget from '@/components/DeliveryCheckWidget'
+import TalkToLiraButton from '@/components/TalkToLiraButton'
 
 // Catalog is edited live from /admin — never cache/pre-render this page.
 export const dynamic = 'force-dynamic'
@@ -16,8 +17,8 @@ export default async function HomePage() {
     <div>
       {/* HERO */}
       <section className="bg-gradient-to-b from-primary-light to-white">
-        <div className="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-2 lg:items-center">
-          <div>
+        <div className="container-page grid gap-8 py-8 sm:py-20 lg:grid-cols-2 lg:items-center lg:gap-x-10">
+          <div className="min-w-0">
             <span className="inline-flex items-center gap-2 rounded-full bg-accent-light px-3 py-1 text-xs font-semibold text-accent">
               ⚡ Live in your city today
             </span>
@@ -29,42 +30,42 @@ export default async function HomePage() {
               delivered to your door within 24 hours. Or just ask Lira — our AI voice assistant does
               the shopping for you.
             </p>
-            <div className="mt-7 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Link
                 href="/catalogue"
-                className="rounded-full bg-primary px-6 py-3 text-sm font-semibold text-white shadow-fab hover:bg-primary-hover"
+                className="rounded-full bg-primary px-6 py-3.5 text-center text-sm font-semibold text-white shadow-fab hover:bg-primary-hover"
               >
                 Shop Mattresses
               </Link>
               <Link
                 href="/delivery-check"
-                className="rounded-full border border-border bg-white px-6 py-3 text-sm font-semibold text-ink hover:border-primary"
+                className="rounded-full border border-border bg-white px-6 py-3.5 text-center text-sm font-semibold text-ink hover:border-primary"
               >
                 Check Delivery Near Me
               </Link>
             </div>
-            <div className="mt-8 flex gap-8 text-sm">
-              <div>
-                <p className="text-2xl font-bold text-ink">5,000+</p>
-                <p className="text-ink-muted">Orders delivered</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-ink">24 hrs</p>
-                <p className="text-ink-muted">Avg. delivery time</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-ink">Multi-brand</p>
-                <p className="text-ink-muted">Catalogue</p>
-              </div>
-            </div>
           </div>
-          <div>
+          <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <DeliveryCheckWidget />
             <div className="mt-4 rounded-2xl border border-dashed border-primary/40 bg-primary-light/40 p-4 text-sm text-ink-muted">
               💬 Not sure what you need?{' '}
               <span className="font-semibold text-primary">Tap &quot;Talk to Lira&quot;</span> in the
               corner — tell her your budget, bed size, or back pain and she&apos;ll shortlist the
               right mattress for you.
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-3 text-sm sm:flex sm:gap-8 lg:col-start-1">
+            <div>
+              <p className="text-xl font-bold text-ink sm:text-2xl">5,000+</p>
+              <p className="text-ink-muted">Orders delivered</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-ink sm:text-2xl">24 hrs</p>
+              <p className="text-ink-muted">Avg. delivery time</p>
+            </div>
+            <div>
+              <p className="text-xl font-bold text-ink sm:text-2xl">Multi-brand</p>
+              <p className="text-ink-muted">Catalogue</p>
             </div>
           </div>
         </div>
@@ -92,9 +93,9 @@ export default async function HomePage() {
 
       {/* FEATURED PRODUCTS */}
       <section className="container-page py-10">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <h2 className="text-2xl font-bold text-ink sm:text-3xl">Popular right now</h2>
-          <Link href="/catalogue" className="text-sm font-semibold text-primary hover:underline">
+          <Link href="/catalogue" className="flex min-h-11 flex-none items-center text-sm font-semibold text-primary hover:underline">
             View all →
           </Link>
         </div>
@@ -117,9 +118,9 @@ export default async function HomePage() {
           Tell our AI voice assistant your sleep position, budget, and any back or joint concerns —
           she&apos;ll match you to the right mattress in seconds.
         </p>
-        <p className="mt-5 text-sm font-semibold text-primary">
-          Tap &quot;Talk to Lira&quot; in the bottom-right corner to get started →
-        </p>
+        <TalkToLiraButton className="mt-5 inline-flex min-h-12 items-center rounded-full bg-primary px-6 text-sm font-semibold text-white hover:bg-primary-hover">
+          Talk to Lira
+        </TalkToLiraButton>
       </section>
     </div>
   )

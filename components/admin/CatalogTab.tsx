@@ -105,7 +105,7 @@ export default function CatalogTab({
 
   return (
     <div>
-      <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-alt px-6 py-4">
+      <div className="sticky top-0 z-10 max-md:static flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-alt px-4 py-4 sm:px-6">
         <div>
           <h1 className="text-lg font-bold text-ink">Catalog Manager</h1>
           <p className="text-xs text-ink-muted">Products, live status, pricing, specs and payment options</p>
@@ -159,7 +159,7 @@ export default function CatalogTab({
             <button
               key={s}
               onClick={() => setFilter(s)}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize ${
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize max-md:min-h-10 ${
                 filter === s ? 'bg-white text-ink shadow-card' : 'text-ink-muted'
               }`}
             >

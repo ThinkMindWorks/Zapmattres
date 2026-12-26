@@ -98,7 +98,8 @@ export default function LocationPicker({
   if (!useGoogle) {
     return (
       <input
-        placeholder="Location / nearby landmark (or paste a Google Maps link)"
+        placeholder="Landmark or Google Maps link"
+        aria-label="Location or nearby landmark"
         value={value?.label ?? ''}
         onChange={(e) =>
           onChange(e.target.value.trim() ? { label: e.target.value.slice(0, 300), source: 'manual' } : null)

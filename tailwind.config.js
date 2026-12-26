@@ -51,6 +51,10 @@ module.exports = {
         fab: '0 4px 12px rgba(26,115,232,0.35)',
       },
       keyframes: {
+        drawerIn: {
+          from: { transform: 'translateX(100%)' },
+          to: { transform: 'translateX(0)' },
+        },
         pulseRing: {
           '0%': { transform: 'scale(0.9)', opacity: '0.7' },
           '70%': { transform: 'scale(1.4)', opacity: '0' },
@@ -58,6 +62,7 @@ module.exports = {
         },
       },
       animation: {
+        'drawer-in': 'drawerIn 0.22s ease-out',
         pulseRing: 'pulseRing 1.8s cubic-bezier(0.4,0,0.6,1) infinite',
       },
     },

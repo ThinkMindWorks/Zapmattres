@@ -1,10 +1,17 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { usePathname } from 'next/navigation'
 import VoiceAssistantPanel from './VoiceAssistantPanel'
 
 export default function LiraWidget() {
   const [open, setOpen] = useState(false)
+  const pathname = usePathname()
+
+  // Keep the button off the checkout form on phones (the menu still offers Lira),
+  // and above the sticky buy bar on product pages.
+  const hideOnMobile = pathname === '/checkout'
+  const aboveBuyBar = pathname?.startsWith('/product/')
 
   useEffect(() => {
     const openHandler = () => setOpen(true)
@@ -17,7 +24,9 @@ export default function LiraWidget() {
       {/* Floating entry point — present on every page */}
       <button
         onClick={() => setOpen(true)}
-        className="group fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-full bg-primary px-5 py-3.5 text-white shadow-fab transition-transform hover:scale-105 active:scale-95 sm:bottom-6 sm:right-6"
+        className={`group fixed right-4 z-30 h-14 min-w-14 items-center justify-center gap-3 rounded-full bg-primary px-4 text-white shadow-fab transition-transform hover:scale-105 active:scale-95 sm:right-6 sm:px-5 ${
+          hideOnMobile ? 'hidden sm:flex' : 'flex'
+        } ${aboveBuyBar ? 'bottom-24 lg:bottom-6' : 'bottom-4 sm:bottom-6'}`}
         aria-label="Talk to Lira, your AI mattress advisor"
       >
         <span className="relative flex h-6 w-6 items-center justify-center">

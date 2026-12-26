@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { Product } from '@/lib/types'
 import { PAYMENT_OPTION_LABELS } from '@/lib/types'
@@ -8,7 +8,7 @@ import { addToCart } from '@/lib/cart'
 import DeliveryCheckWidget from './DeliveryCheckWidget'
 import type { DeliveryPromise } from '@/lib/delivery'
 import TalkToLiraButton from './TalkToLiraButton'
-import ProductMedia from './ProductMedia'
+import { ProductGallery, ProductVideo } from './ProductMedia'
 
 export default function PDPClient({ product, promise }: { product: Product; promise: DeliveryPromise }) {
   // Same-day products follow the 4 PM cutoff; slower ones keep their configured hours.
@@ -22,6 +22,16 @@ export default function PDPClient({ product, promise }: { product: Product; prom
   const [wishlisted, setWishlisted] = useState(false)
   const [added, setAdded] = useState(false)
   const router = useRouter()
+  // Phones get a fixed buy bar once the main buttons have scrolled off the top.
+  const ctaRef = useRef<HTMLDivElement>(null)
+  const [showBuyBar, setShowBuyBar] = useState(false)
+
+  useEffect(() => {
+    const onScroll = () => setShowBuyBar((ctaRef.current?.getBoundingClientRect().bottom ?? 1) < 64)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
   const variant = product.variants[variantIdx]
   const available = variant.inventory_count > 0
 
@@ -46,9 +56,9 @@ export default function PDPClient({ product, promise }: { product: Product; prom
   }
 
   return (
-    <div className="container-page py-8">
+    <div className="container-page py-4 sm:py-8">
       {/* Breadcrumb */}
-      <nav className="mb-5 text-xs text-ink-muted">
+      <nav className="mb-3 text-xs leading-6 text-ink-muted sm:mb-5">
         <a href="/catalogue" className="hover:text-primary">All Mattresses</a>
         <span className="mx-1.5">/</span>
         <a href={`/catalogue?category=${encodeURIComponent(product.category)}`} className="hover:text-primary">
@@ -58,11 +68,13 @@ export default function PDPClient({ product, promise }: { product: Product; prom
         <span className="text-ink">{product.product_name}</span>
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-2">
-        <ProductMedia product={product} />
+      <div className="grid gap-6 lg:grid-cols-2 lg:grid-rows-[auto_1fr] lg:gap-x-10">
+        <div className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <ProductGallery product={product} />
+        </div>
 
         {/* Buy box */}
-        <div>
+        <div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <span className="text-xs font-semibold uppercase tracking-wide text-primary">{product.brand}</span>
           <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{product.product_name}</h1>
           {product.series_tagline && (
@@ -109,7 +121,7 @@ export default function PDPClient({ product, promise }: { product: Product; prom
                 <button
                   key={v.size_label}
                   onClick={() => setVariantIdx(i)}
-                  className={`rounded-full border px-4 py-2 text-sm font-medium ${
+                  className={`min-h-11 rounded-full border px-4 py-2 text-sm font-medium ${
                     i === variantIdx
                       ? 'border-primary bg-primary-light text-primary'
                       : 'border-border text-ink-muted hover:border-primary'
@@ -144,7 +156,7 @@ export default function PDPClient({ product, promise }: { product: Product; prom
           </div>
 
           {/* CTAs */}
-          <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <div ref={ctaRef} className="mt-5 flex flex-col gap-3 sm:flex-row">
             <button
               onClick={handleBuyNow}
               disabled={!available}
@@ -200,6 +212,8 @@ export default function PDPClient({ product, promise }: { product: Product; prom
             <DeliveryCheckWidget compact />
           </div>
         </div>
+
+        <ProductVideo product={product} className="min-w-0 lg:col-start-1 lg:row-start-2" />
       </div>
 
       {/* Specs */}
@@ -241,15 +255,39 @@ export default function PDPClient({ product, promise }: { product: Product; prom
           <h2 className="text-lg font-bold text-ink">Frequently Asked Questions</h2>
           <div className="mt-4 divide-y divide-border rounded-xl border border-border">
             {product.faq_block.map((f, i) => (
-              <details key={i} className="group p-4">
-                <summary className="cursor-pointer list-none text-sm font-semibold text-ink">
+              <details key={i} className="group">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
                   {f.q}
+                  <span aria-hidden="true" className="text-lg font-normal text-ink-muted transition-transform group-open:rotate-45">+</span>
                 </summary>
-                <p className="mt-2 text-sm text-ink-muted">{f.a}</p>
+                <p className="px-4 pb-4 text-sm text-ink-muted">{f.a}</p>
               </details>
             ))}
           </div>
         </section>
+      )}
+
+      {showBuyBar && available && (
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-white shadow-elevated lg:hidden">
+          <div className="container-page flex items-center gap-2 py-3">
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-xs text-ink-muted">{variant.size_label}</p>
+              <p className="text-base font-bold text-ink">₹{variant.selling_price.toLocaleString('en-IN')}</p>
+            </div>
+            <button
+              onClick={handleAddToCart}
+              className="min-h-11 flex-none rounded-full border border-primary px-4 text-sm font-semibold text-primary"
+            >
+              {added ? 'Added ✓' : 'Add to Cart'}
+            </button>
+            <button
+              onClick={handleBuyNow}
+              className="min-h-11 flex-none rounded-full bg-primary px-5 text-sm font-semibold text-white"
+            >
+              Buy Now
+            </button>
+          </div>
+        </div>
       )}
     </div>
   )
